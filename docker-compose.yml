@@ -1,0 +1,21 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: idea-scouter-db
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-idea}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-idea_pw}
+      POSTGRES_DB: ${POSTGRES_DB:-idea_scouter}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-idea} -d ${POSTGRES_DB:-idea_scouter}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+volumes:
+  db_data:
+
